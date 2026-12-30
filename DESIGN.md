@@ -1,346 +1,436 @@
-# PathMate DESIGN.md
+# PathMate Design System
 
-## Current UI Refresh Direction
+## Current Direction
 
-PathMate is now a real course-learning companion for ZJU students: schedule planning, course pages, imported courseware, dynamic mind maps, practice resources, and the floating Mate agent must feel like one coherent learning workspace. The active visual direction is **Cool Focused Study System**: Linear-inspired blue-gray precision, Apple-native iOS controls, and compact academic information density.
+PathMate 当前不是早期暖色任务看板，而是一个冷色调、学习工作台式的 iOS App。视觉方向可以概括为：**Cool Frosted Learning Workspace**。
 
-Use this section as the current source of truth for UI beautification. Older sections below remain useful for schedule/product context, but this section supersedes them when there is a conflict.
+- 产品感觉：安静、清晰、可检查、面向真实学习流程。
+- 主视觉：浅蓝灰背景、白色或近白抬升面、细线描边、轻阴影、少量蓝/靛/青色渐变。
+- 信息密度：比营销页更紧凑，像一个日程与课程学习工具，而不是宣传页面。
+- 操作优先：每个页面打开后直接进入可用功能，不做大面积空洞介绍。
+- AI/Mate：作为全局环境助手存在，强调轻量提示和学习辅助，不抢占主流程。
 
-### Design Intent
+## Color System
 
-- Make learning feel calm and inspectable: courseware, mind-map nodes, generated examples, and Mate suggestions should show where they came from and what the next action is.
-- Keep the app operational, not promotional: every screen opens directly into usable study, schedule, or course functions.
-- Treat Mate as a helpful ambient presence: visible, lightweight, never blocking core controls, and visually tied to AI assistance rather than generic decoration.
-- Preserve student workflow continuity: importing courseware, previewing material, expanding a mind map, and entering practice should feel like one continuous path.
-- Support real backend features safely: API keys stay backend-only, local/network errors are visible, and failed generation never silently falls back to fake success.
+颜色以 `PMColor` 为唯一来源。不要在页面里随意新增相近蓝灰色；确实需要新增时，先判断能否复用以下 token。
 
-### Visual Mood
+### Base Colors
 
-- Cool, focused, precise, and quietly helpful.
-- Prefer pale blue-gray canvas, white or frosted raised surfaces, crisp hairlines, and restrained shadows.
-- Use indigo-blue for primary actions and AI/Mate moments; use cyan sparingly for generated insights and learning progress.
-- Keep warmth only in small semantic states such as warnings or assignment deadlines.
-- Avoid heavy glassmorphism, purple gradients, beige/cream-heavy pages, oversized marketing heroes, and decorative blobs.
+- `canvas`: light `#F8FAFC`, dark `#020617`
+- `softCanvas`: light `#EFF4F8`, dark `#050A18`
+- `surface`: light `#E8EEF5`, dark `#0F172A`
+- `surfaceRaised`: light `#FFFFFF`, dark `#111827`
+- `parchment`: light `#FBFDFF`, dark `#111827`
+- `hairline`: light `#D8E0EA`, dark `#1E293B`
+- `strongHairline`: light `#B8C4D2`, dark `#334155`
 
-### Active Palette
+### Text Colors
 
-- Canvas: `#F8FAFC`
-- Soft Canvas: `#EFF4F8`
-- Surface: `#FFFFFF`
-- Surface Soft: `#E8EEF5`
-- Raised Surface: `#FFFFFF`
-- Hairline: `#D8E0EA`
-- Strong Hairline: `#B8C4D2`
-- Ink: `#111827`
-- Charcoal: `#1F2937`
-- Slate: `#536170`
-- Steel: `#7B8794`
-- Primary Blue: `#2563EB`
-- Primary Pressed: `#1D4ED8`
-- Study Indigo: `#5E6AD2`
-- Study Indigo Pressed: `#4651B8`
-- Agent Cyan: `#0EA5E9`
-- Agent Cyan Pressed: `#0284C7`
-- Course Red: `#FF453A`
-- Assignment Yellow: `#FFCC00`
-- Review Green: `#22C55E`
-- Goal Cyan: `#06B6D4`
-- Warning Orange: `#FF9F0A`
-- Success Green: `#30D158`
+- `ink`: light `#111827`, dark `#F8FAFC`
+- `charcoal`: light `#1F2937`, dark `#E5EDF6`
+- `slate`: light `#536170`, dark `#CBD5E1`
+- `steel`: light `#7B8794`, dark `#94A3B8`
+- `muted`: light `#A9B6C6`, dark `#64748B`
 
-Dark mode should stay native and practical: near-black blue canvas, raised charcoal cards, visible separators, and the same semantic accents at slightly reduced saturation.
+Use `ink` for screen-level headings, `charcoal` for card titles and important labels, `slate` for explanatory body text, `steel` for metadata, and `muted` for chevrons or low-priority icons.
 
-### Typography
+### Accent Colors
 
-Use SF Pro / SwiftUI system fonts throughout. Do not introduce web display fonts into the iOS app.
+- `primary`: `#2563EB`
+- `primaryPressed`: `#1D4ED8`
+- `linkBlue`: `#2563EB`
+- `studyIndigo`: `#5E6AD2`
+- `studyIndigoPressed`: `#4651B8`
+- `agent`: `#0EA5E9`
+- `agentPressed`: `#0284C7`
+- `course`: `#FF453A`
+- `assignment`: `#FFCC00`
+- `review`: `#22C55E`
+- `personal`: `#2563EB`
+- `goal`: `#06B6D4`
+- `conflict`: `#FF453A`
+- `warning`: `#FF9F0A`
+- `success`: `#30D158`
 
-- Screen title: 26-30 pt, semibold.
-- Section title: 17-20 pt, semibold.
-- Card title: 16-18 pt, semibold.
-- Body: 15-16 pt, regular.
-- Dense body and metadata: 12-14 pt, regular or medium.
-- Buttons: 14-16 pt, semibold.
-- Letter spacing: `0`.
+Blue is the default action color. Cyan is for Mate, generated learning content, backend sync, and AI-related affordances. Warm colors are semantic only: conflict, warning, assignment, success, and Mate's character glow.
 
-Chinese text should prefer readable line height and wrapping over truncation. Truncate only metadata, course locations, or labels where the destination is still obvious.
+## Backgrounds And Surfaces
 
-### Layout And Density
+### Page Background
 
-- Root pages use full-width backgrounds, not a stack of floating outer cards.
-- Use cards for repeated objects, modals, previews, and framed tools. Avoid nested decorative cards.
-- Main horizontal padding: 16 pt.
-- Dense dashboards: 10-14 pt vertical gaps.
-- Course detail and study pages: 14-18 pt vertical gaps.
-- Card radius: 10-14 pt. Use 16 pt only for major preview panels or Mate surfaces.
-- Hairlines should do most separation work; shadows stay subtle.
-- Minimum tap target: 44 pt, except the minimized Mate affordance may be visually smaller while retaining a tappable frame.
+All main SwiftUI pages should use `.pathPageBackground()` unless there is a strong reason not to.
 
-### Navigation
+The current page background is not flat white. It layers:
 
-Bottom tabs are currently:
+- `PMColor.softCanvas`
+- a diagonal gradient from `agent.opacity(0.12)` to `canvas.opacity(0.96)` to `primary.opacity(0.06)`
 
-- `接下来`: next 24 hours and active/near-start items.
-- `日程`: calendar, selected-day agenda, add schedule, timetable.
-- `学业`: course list, course detail, courseware, and the only entry to mind-map learning through `辅学`.
-- `设置`: profile, preferences, appearance, and data controls.
+This produces a cold, lightly frosted canvas. Do not replace it with beige, cream, coral, or a heavy purple/blue marketing gradient.
 
-Do not restore a bottom `图谱` tab. Mind-map learning is contextual and should be entered from `学业 -> 辅学`.
+### Standard Card
 
-### Key Screens
+Use `.pathCardStyle(cornerRadius: 14)` for practical framed content:
 
-#### Next Up
+- fill: `PMColor.surfaceRaised`
+- radius: 14 by default
+- border: `PMColor.hairline`, 1 pt
+- shadow: dark blue-black at 8% opacity, radius 16, y 8
 
-- Use one calm focus card for the current or next item.
-- Keep `之后的安排` limited to the next 24 hours.
-- Time-sensitive items use small countdown chips and a subtle progress indicator, not large alarm styling.
+Use this for calendar grids, agenda cards, timetable containers, compact details, and functional rows.
 
-#### Schedule
+### Premium Card
 
-- Calendar remains the home base for date selection.
-- The add-schedule flow must distinguish temporary schedules from long-term fixed schedules.
-- Temporary events only affect the selected day and its calendar dot.
-- Long-term fixed events start from the chosen date forward; never rewrite past dates.
+Use `.pathPremiumCard(cornerRadius: 16)` for page headers, major course cards, task cards, suggestion cards, and important learning panels:
 
-#### Academics
+- fill: `PMColor.parchment`
+- top-left overlay gradient: white 72%, primary 6%, agent 4%
+- gradient stroke: white 82%, hairline, agent 18%
+- shadow: dark blue-black at 9% opacity, radius 22, y 12
 
-- Course cards should be scannable: course name, time/location summary, tags, and a clear `辅学` action.
-- The `本周作业` section must align to the same width as neighboring sections.
-- Course tags support custom additions up to 10 Chinese characters.
-- Course detail should keep materials, homework, knowledge, and review actions visually related but not crowded into one mega-card.
-
-#### Courseware Preview
-
-- Preview stays inline inside the courseware preview window when entered from the course aid page.
-- The user must always have an obvious way back to the course aid content.
-- Preview/download actions should show real loading/error states, including backend or session-expired messages.
-
-#### Dynamic Mind Map
-
-- The mind map canvas is a working area, not an illustration.
-- Generated nodes must communicate state: selected, expandable, loading, generated from courseware, or fallback.
-- First-level nodes should invite expansion; second-level and practice content should be discoverable without looking like a separate app.
-- Node detail pages should include concept explanation, common mistake, guided example, practice question, answer, and source/courseware context when available.
-
-#### Mate Agent
-
-- Mate should sit above normal app content without duplicating itself across navigation pushes.
-- Minimized Mate belongs in the top-left safe area, small enough not to block back buttons or page titles.
-- Adult minimized state uses `MateAdultSleep`; child minimized state uses `MateChildSleep`.
-- Schedule planning uses the thinking posture (`MateAdultThink` for adult mode).
-- Tap state should persist intentionally: tapping Mate can change from tilt to wink while active, instead of flashing wink and immediately returning to tilt.
-
-### Component Rules
-
-- Primary buttons: filled blue or indigo for irreversible/next-step actions; Mate/AI actions use indigo or cyan instead of coral.
-- Secondary buttons: soft surface with hairline border.
-- Segmented controls: use system style, but place them in compact headers.
-- Chips/tags: small radius, light tint, readable text; custom course tags must look editable but not loud.
-- Toasts: concise, top or bottom safe-area aware, never covering Mate and critical navigation at the same time.
-- Error panels: friendly but specific. Include HTTP status and backend detail when available.
-
-### Motion
-
-- Use short spring transitions for expand/collapse and mind-map focus changes.
-- Preserve spatial continuity when moving from mind map to node detail.
-- Use reduced-motion fallbacks for Mate idle movement, particles, and large panel transitions.
-- Avoid abrupt sheet swaps for inline preview; preview should transform within its existing region.
-
-### Implementation Map
-
-- Global colors and card style: `app1/PathMateTheme.swift`.
-- Shared buttons, cards, chips, and toasts: `app1/PathMateComponents.swift`.
-- Main navigation and schedule/academics/settings screens: `app1/PathMateScreens.swift`.
-- Courseware, mind map, node detail, preview behavior: `app1/AlgorithmMindMapScreen.swift`, `app1/MindMapCanvasView.swift`, `app1/KnowledgeDetailPanel.swift`.
-- Mate visual and overlay behavior: `app1/Features/Mate/Views`, `app1/Features/Mate/ViewModels`, `app1/Features/Mate/Rendering`.
-
-### Anti-Patterns For This Revision
-
-- Do not add a separate floating Mate overlay for each pushed page.
-- Do not make preview open as a detached window when the user is inside the course aid page.
-- Do not hide backend failures behind default mock mind maps.
-- Do not place API keys in the iOS app bundle.
-- Do not use large dark media placeholders when real courseware previews are available.
-- Do not make every section a card; use layout, spacing, and dividers first.
-- Do not overuse warm cream, tan, orange, or coral as the dominant learning background.
-
-## Project-Specific Overrides
-
-PathMate is a SwiftUI iOS prototype for university students who need to connect career goals, course learning, assignments, review tasks, personal events, and Agent-based schedule adjustment. The second prototype revision shifts the product from a generic task dashboard into a schedule-first student workspace inspired by Celechron's page structure: calendar at the center, daily agenda below, course learning details one tap away.
-
-Celechron is used only as an interaction and layout reference. Do not copy its brand assets, code, or exact visual identity.
-
-## Product Principles
-
-- Make the schedule the home base: users should immediately see the month/week context and the selected day's courses/tasks.
-- Keep Agent decisions inspectable: every adjustment must show what conflicted, which item had lower priority, and what the proposed new time is.
-- Keep human control: Agent suggestions always provide accept, manual edit, and reject actions.
-- Prefer realistic, inspectable data states: real school sessions, AI calls, and courseware downloads must show loading/error/session-expired states clearly; sample data remains acceptable only as fallback or demo content.
-- Support a unified app-wide appearance: follow system, light, and dark modes apply to every screen, not only the calendar.
-
-## Legacy Information Architecture Notes
-
-Historical bottom-tab notes from the earlier schedule-first prototype:
-
-- `接下来`: only the next 24 hours of courses, DDLs, review tasks, personal events, and a concise Agent reminder. Content is split into `正在进行` and `之后的安排`.
-- `日程`: selected-day schedule home. It contains a collapsible calendar, selected-day agenda, add-event action, today action, and a navigation entry to the independent weekly timetable page.
-- `任务`: all tasks and Agent suggestions. Accept, modify, reject, complete, postpone, edit, and delete are managed here.
-- `学业`: course list, quick course todo creation, course detail, materials, homework, and study aid.
-- `设置`: personal information, school, goal/habit settings, appearance mode, and local data controls.
-
-## Themes
-
-### Light Theme
-
-- Canvas: `#ffffff`
-- Soft Canvas: `#f8fafc`
-- Surface: `#eef4f8`
-- Raised Surface: `#ffffff`
-- Hairline: `#d8e0ea`
-- Strong Hairline: `#b8c4d2`
-- Ink: `#111827`
-- Charcoal: `#1f2937`
-- Slate: `#536170`
-- Steel: `#7b8794`
-
-### Dark Theme
-
-- Canvas: `#020617`
-- Soft Canvas: `#050a18`
-- Surface: `#0f172a`
-- Raised Surface: `#111827`
-- Hairline: `#1e293b`
-- Strong Hairline: `#334155`
-- Ink: `#f8fafc`
-- Charcoal: `#e5edf6`
-- Slate: `#cbd5e1`
-- Steel: `#94a3b8`
-
-### Shared Accents
-
-- Primary Blue: `#2563eb`
-- Study Indigo: `#5e6ad2`
-- Agent Cyan: `#0ea5e9`
-- Course Red: `#ff453a`
-- Assignment Yellow: `#ffcc00`
-- Review Green: `#22c55e`
-- Personal Blue: `#2563eb`
-- Goal Cyan: `#06b6d4`
-- Conflict Red: `#ff453a`
-- Warning Orange: `#ff9f0a`
-- Success Green: `#30d158`
+Premium cards may look polished, but they should still be compact and functional. Do not nest premium cards inside other premium cards.
 
 ## Typography
 
-Use SwiftUI system typography:
+Use SwiftUI system fonts only. Do not introduce web display fonts.
 
-- Large screen title: 28-30 pt, bold or semibold.
-- Major card title: 22-24 pt, semibold.
-- Card title: 17-19 pt, semibold/bold.
-- Body: 15-16 pt, regular.
-- Metadata: 13-14 pt, regular or medium.
-- Button: 14-15 pt, semibold.
+- Large page/header title: 29-30 pt, semibold or bold.
+- Major section heading: 22-26 pt, semibold or bold.
+- Card title: 17-19 pt, semibold or bold.
+- Course/card body: 13-15 pt, regular or medium.
+- Metadata: 12-14 pt, regular or medium.
+- Button text: 12-16 pt, semibold or bold depending on size.
+- Bottom tab and system navigation: keep native SwiftUI behavior.
+- Letter spacing stays `0`.
 
-Letter spacing remains `0`. Avoid viewport-scaled text.
+Chinese text should wrap when it explains something. Use `lineLimit`, `minimumScaleFactor`, and `fixedSize(horizontal:false, vertical:true)` only where the current code already does: chips, buttons, compact headers, and long explanatory copy.
 
-## Layout Rules
+## Layout
 
-- Page background: `PMColor.softCanvas`.
-- Cards: `PMColor.surfaceRaised`, 14-18 pt radius, 1 pt hairline, subtle shadow.
-- Main content padding: 16 pt.
-- Card inner padding: 14-18 pt.
-- Section gap: 14-18 pt.
-- Minimum tap target: 44 pt.
-- Do not nest cards inside decorative cards. Use soft bands or dividers for inner grouping.
+- Main screen padding: 16 pt.
+- Header card padding: 16-18 pt.
+- Major vertical screen gap: 14-18 pt.
+- Dense component gap: 8-12 pt.
+- Card radius: 14-18 pt for current UI; buttons and chips use 10-14 pt or capsule.
+- Minimum normal tap target: 44 pt.
+- Mate minimized affordance is visually 40 pt but keeps a 48 pt touch frame.
+- Prefer `ScrollView` + `VStack(alignment: .leading)` for page structure.
+- Use full-width page backgrounds; cards frame content, not entire page sections.
+- Use hairlines and spacing before adding extra card layers.
 
-## Key Screens
+Avoid decorative outer cards, nested cards, oversized hero blocks, and explanatory marketing sections.
+
+## Navigation
+
+The active bottom tabs are:
+
+- `接下来`: next 24 hours, current task, upcoming tasks, Agent suggestions.
+- `日程`: calendar, selected-day agenda, add event, today action, weekly timetable entry.
+- `学业`: course list, import/add course, course detail, courseware, course aid, dynamic mind map.
+- `设置`: profile, appearance, goals/habits, data controls, Mate demo entry.
+
+Do not add a bottom `任务` or `图谱` tab unless the information architecture is intentionally redesigned. Mind-map learning is contextual and currently enters from `学业 -> 辅学`.
+
+`ContentView` wraps completed onboarding content in one `MateOverlayContainer`. Do not create additional Mate overlay instances inside pushed pages.
+
+## Core Components
+
+### PathButton
+
+Use `PathButton` for full-width primary and secondary actions.
+
+- min height: 44 pt
+- horizontal padding: 14 pt
+- radius: 10 pt
+- font: 15 pt semibold
+- primary background: linear gradient `primary -> primaryPressed`
+- primary shadow: `primary.opacity(0.2)`, radius 12, y 6
+- secondary background: `surfaceRaised`, border `strongHairline`
+- loading state: `ProgressView` tinted to foreground
+- press state: 0.98 scale with short spring
+
+### IconButton
+
+Use `IconButton` for compact toolbar-like actions inside custom headers.
+
+- frame: 42 x 42
+- shape: circle
+- icon: 18 pt semibold, `PMColor.primary`
+- fill: `PMColor.parchment`
+- border: `PMColor.hairline`
+- shadow: `agent.opacity(0.11)`, radius 12, y 6
+
+### TagChip
+
+Use `TagChip` for categories, term labels, status, difficulty, priority, and custom course tags.
+
+- font: 12 pt semibold
+- horizontal padding: 9 pt
+- vertical padding: 5 pt
+- shape: capsule
+- fill: `tint.opacity(0.12)`
+- stroke: `tint.opacity(0.2)`
+
+Course custom tags should remain small and editable-looking. Do not make tags into large buttons.
+
+### InfoBox
+
+Use `InfoBox` for scoped explanation or warnings.
+
+- radius: 12 pt
+- padding: 12 pt
+- fill: `tint.opacity(0.08)`
+- left rail: 3 pt capsule, `tint.opacity(0.7)`
+- title: 14 pt semibold
+- message: 13 pt
+
+### Toast
+
+`ToastBanner` is top-aligned, safe-area-aware through page layout, and short-lived.
+
+- fill: `PMColor.parchment`
+- radius: 12 pt
+- border: `PMColor.hairline`
+- shadow: `agent.opacity(0.14)`, radius 18, y 8
+- text: 14 pt semibold, max two lines
+
+Toasts should report real results: saved, deleted, downloaded, sync failed, session expired, or backend details. Do not cover Mate and navigation controls at the same time.
+
+## Screen Rules
 
 ### Onboarding
 
-- Launch page is independent from setup steps.
-- Setup flow: user profile, learning preferences, course import, completion.
-- Grade is selected from fixed options.
-- School uses text input plus search suggestions, not a static dropdown. Typing a keyword such as `浙江` shows local mock candidates including `浙江大学`, `浙江工业大学`, `浙江理工大学`, and similar schools. Tapping a candidate fills the field.
-- Development goal has exactly three options: `考研`, `保研`, `就业`. 科研和竞赛只作为后续任务或实现手段，不作为长期目标分类。
-- Learning habit and planning detail must show explanatory info boxes.
-- Import page shows real future methods: school system authorization, iCal subscription, table/screenshot recognition, manual entry.
-- Completion page confirms setup state instead of re-explaining the whole product.
-- Step transitions are directional: tapping continue advances with a forward slide/fade, while tapping previous returns with the opposite slide/fade.
+Onboarding appears before the main tabs.
+
+- Start with a launch page, then move through a compact setup flow.
+- Use `PMColor.softCanvas` and the same cool card system.
+- Step header uses 24 pt semibold title and 13 pt progress text.
+- Profile fields use raised white inputs with search suggestions.
+- Choice grids use adaptive cards, primary fill when selected.
+- Step transitions slide/fade in the direction of navigation.
+- Course import options must explain real paths: academic system login, file import, manual course entry.
 
 ### Next Up
 
-- Show only tasks within the next 24 hours, plus the current in-progress task if one exists.
-- `正在进行`: when local time is inside an item start/end range, show that item with remaining-time countdown and a progress bar.
-- If nothing is currently in progress, the first upcoming item becomes the focus card and shows time until start.
-- `之后的安排`: list the rest of the next-24-hour items in chronological order.
-- Items beginning within 20 minutes show a countdown and near-start progress indicator.
+`NextUpView` is a near-term dashboard, not a full task manager.
+
+- Header: premium card with blue/cyan icon circle, 29 pt title, school/goal metadata, term chip.
+- Main content is limited to current or next task plus the next 24 hours.
+- Focus section uses a `CountdownFocusCard` with time, place, progress, and status.
+- Later tasks use `TaskCard`, with colored vertical rail by task kind.
+- Agent suggestions use `SuggestionCard` and must expose reason, affected task, proposed schedule, accept, modify, reject.
+- Regenerate uses a full-width `PathButton` with loading state.
 
 ### Schedule
 
-- Header shows current month, selected weekday, and a compact right-side action group: `+`, `今天`, and timetable icon.
-- Do not include duplicate large `今天 / 月历` buttons below the header.
-- Calendar defaults to the current selected week as a single row.
-- Tapping the calendar handle or dragging down expands to the full month calendar; tapping again or dragging up collapses back to the selected week row.
-- Full month and week row both use seven columns and colored dots under each date to represent task categories.
+`ScheduleView` is the calendar home base.
+
+- Header: premium card, 30 pt month title, 14 pt selected-day summary, term chip.
+- Header actions: circular plus, capsule Today, circular timetable icon.
+- Calendar lives in `MonthCalendarView` with seven columns.
+- Calendar can collapse to the selected week or expand to month by tap/drag.
 - Selected date uses primary blue circular highlight.
-- Agenda cards show colored type dot, title, time, location, and a chevron.
-- Tapping a course or course assignment opens course detail. Assignments highlight the homework section.
-- Tapping a non-course event opens a generic event detail page.
-- The timetable icon pushes a new `CourseTimetableView` page instead of toggling an inline schedule.
+- Dates use colored dots for task categories.
+- Day agenda cards show task title, time, location, type color, and chevron.
+- The timetable icon pushes `CourseTimetableView`; it should not toggle an inline table.
 
 ### Weekly Timetable
 
-- Independent page title: `25-26春夏 夏学期`.
-- Layout uses a horizontal scrollable grid: left time axis for class periods 1-13 and seven weekday columns from Monday to Sunday.
-- Course blocks are placed by existing course weekday/start/end time, use blue-toned filled rectangles, and show course name plus location.
-- Tapping a course block opens the same course detail route used by schedule agenda cards.
-- The timetable is a view of imported/manual course data, not a separate task list editor.
+`CourseTimetableView` is a dedicated page.
 
-### Task Hub
-
-- Agent suggestions appear above the task list.
-- Suggestion cards must show status, reason toggle, proposed schedule, and accept/modify/reject controls.
-- Task cards support complete, postpone, long-press edit, context delete, and visible conflict records.
+- Background: `PMColor.softCanvas`.
+- Header title: 30 pt bold; term metadata: 14 pt medium.
+- Grid is horizontally scrollable, with fixed time axis and seven weekday columns.
+- Course blocks are filled rectangles colored by task kind, with white title and location.
+- Container uses `pathCardStyle(cornerRadius: 18)`.
 
 ### Academics
 
-- Course card includes a plus action for course-related todo creation.
-- Course detail includes tags, course note, expandable material summary, materials list entry, weekly homework, knowledge grid, and review task generation.
-- Materials page displays mock materials and supports simulated preview/download feedback.
-- Study aid page shows concept explanation, typical example, review advice, and mock resource recommendation.
+`AcademicsView` is the entry point for course learning.
 
-### Settings
+- Header: premium card with 58 pt rounded square icon using `agent -> primary` gradient.
+- Primary action: import course schedule.
+- Toolbar plus menu contains import and add single course.
+- Course list uses `CourseCard`.
+- Each course card shows icon, course title, teacher/location metadata, weekday/time, goal relation, and tags.
+- `辅学` action is a cyan gradient capsule and opens `AlgorithmMindMapScreen`.
+- Add course todo is a secondary `PathButton`.
 
-- Personal information includes school, grade, major, and development goal.
-- Goal is visible as stable profile information, with edits placed in the settings controls.
-- Appearance selector supports follow system, light, and dark.
-- Data controls include restore sample data, restart onboarding, and clear local data.
+### Course Detail
 
-## Motion and Feedback
+Course detail keeps learning actions related but separated.
 
-- Onboarding transitions slide/fade between steps, with next and previous moving in opposite directions.
-- Date selection and view switching use spring animation.
-- Calendar expansion/collapse uses a spring animation and supports tap plus vertical drag gestures.
-- Agent regeneration uses a loading indicator.
-- Toast feedback appears after saves, downloads, deletions, task changes, and appearance changes.
-- Conflict suggestions appear as a sheet immediately after adding an overlapping event.
+- Use stacked premium cards for tags, courseware summary, weekly homework, key knowledge, and Agent review suggestion.
+- Homework highlight uses warning tint softly, not a loud alert block.
+- Knowledge grid uses small cards with `surface` fill and primary arrow icon.
+- Courseware summary links to `CourseMaterialsView`.
+- Review generation uses Agent/sparkles language and stays concise.
 
-## Data Concepts
+### Course Materials
 
-- `UserProfile`: grade, school, major, career goal, learning habit, planning detail, appearance mode.
-- `CareerGoal`: exactly `考研`, `保研`, `就业`.
-- `Course`: base schedule, tags, goal relation, note, summary, homework, materials, and study topics.
-- `PlanTask`: task type, associated course/homework, schedule, priority, Agent flag, movable flag, status, note, conflict source.
-- `PersonalEvent`: custom non-course schedule item linked to a task.
-- `AgentSuggestion`: proposed task/time change, reason, affected task, and status.
-- `CourseMaterial`: mock courseware item with preview/download status.
-- `CourseHomework`: weekly homework shown in course detail.
-- `StudyAidTopic`: mock study aid content.
-- `ClassPeriod`: fixed period table for rendering the weekly timetable, covering periods 1-13.
+Course materials are real resource management, not static placeholders.
+
+- Sync card uses premium style and an `icloud.and.arrow.down.fill` icon.
+- Sync action shows loading and disables repeated taps while active.
+- Material rows show title, metadata, preview/download actions, and loading state.
+- Download and preview errors are surfaced through toasts using the actual localized error.
+- In `CourseMaterialsView`, preview may open as a QuickLook sheet.
+- In `AlgorithmMindMapScreen`, courseware preview must remain inline inside the resource window.
+
+### Dynamic Mind Map
+
+The mind map is a working canvas.
+
+- `AlgorithmMindMapScreen` has a resource header, divider, and lower learning area.
+- Resource header uses a compact segmented picker: `课件` / `回放`.
+- Resource media panel uses a dark blue gradient from `#172033` to `#1E3A8A` in light mode and dark slate values in dark mode.
+- Resource header can collapse to a 12 pt radius compact bar.
+- Courseware chips are horizontal and show preview/download actions.
+- Inline preview height expands the resource window to 260 pt and keeps a visible close/back-to-courseware control.
+- Mind-map area has a minimum height of 360 pt and horizontal page padding of 16 pt.
+- Confirm-learning button is full width, primary blue, 14 pt vertical padding, radius 14.
+
+`MindMapCanvasView` visual rules:
+
+- background: `PMColor.parchment`
+- radius: 18 pt
+- border: gradient white/hairline/agent
+- shadow: `agent.opacity(0.1)`, radius 20, y 10
+- canvas includes subtle blue/cyan glows and 42 pt grid lines at low opacity
+- pan and pinch are supported
+- focused edges are thicker, brighter, and have a soft halo
+- unfocused branches fade rather than disappear
+
+Node rules:
+
+- selected node: gradient `primary -> agent`, white text, stronger border, larger shadow
+- focused unselected node: parchment fill, primary-tinted border
+- unfocused node: `surface.opacity(0.86)`, lower opacity
+- level dot colors: root primary, first level success, second level warning, deeper goal cyan
+- expandable nodes show a chevron-circle icon
+- node text is 14 pt, one line, compact width 92-132 pt
+
+Backend-generated states must be visible. Loading, expansion, HTTP errors, malformed trees, and upload failures should produce real status or toast feedback. Never silently present fake success as if it came from courseware.
+
+### Knowledge Detail And Practice
+
+`KnowledgeDetailPanel` is the focused study state after selecting a node.
+
+- Use a premium card as the main panel.
+- Header uses 22 pt semibold title, path metadata, and detail tags.
+- Related nodes and resources use adaptive grids with small tinted cards.
+- Learning sections include explanation, common mistakes, examples, practice, answer/analysis, and source context when available.
+- Practice resource detail is a full overlay/page on `pathPageBackground`, not a nested modal inside the card.
+- Record/completion buttons may use agent cyan fill when active.
+
+## Mate Agent
+
+Mate is a global floating companion implemented by `MateOverlayContainer` and `MateFloatingView`.
+
+### Placement And Layering
+
+- One global overlay wraps `MainTabView`.
+- Mate z-index is above normal content.
+- Expanded menu uses a transparent tap-catcher to collapse on outside tap.
+- Default normal position snaps to left or right edge with 16 pt edge padding.
+- Default starting position is near bottom-right, above the tab bar area.
+- Minimized position is top-left, just below the safe area, using a 48 pt touch frame.
+- Do not add a second Mate instance inside a pushed page or sheet.
+
+### Sizes
+
+Current metrics:
+
+- normal: 78 pt
+- expanded: 96 pt
+- minimized visual size: 40 pt
+- minimized touch frame: 48 pt
+- celebration: 142 pt
+- menu button: 48 pt
+- menu radius: 82 pt
+- bottom padding: 100 pt
+- snap animation: response 0.42, damping 0.72
+
+### Visual Treatment
+
+Mate is the main exception to the otherwise cold palette.
+
+- Character sits in a warm yellow circular glow.
+- Character circle gradient: `#FFF6B8 -> #FFFDF0`
+- Glow shadow: `#FFCC00`, 18-38% depending on state
+- Action menu buttons are circular `ultraThinMaterial`, white stroke, warm brown icon `#7B5A00`
+- Thinking state shows three small blue dots above the character.
+
+Asset rules:
+
+- minimized adult: `MateAdultSleep`
+- minimized child: `MateChildSleep`
+- schedule planning adult: `MateAdultThink`
+- schedule planning child: `MateChildTilt`
+- tapped/completed states use wink/pose/peace/laugh assets through `MateAssetResolver`
+
+### Motion And Interaction
+
+- Mate supports drag, edge snapping, tap-to-menu, minimize, restore, idle floating/tilt/breathe, and event reactions.
+- Respect `accessibilityReduceMotion`: use short ease-out motion instead of idle/large spring movement.
+- Dragging slightly scales and rotates the character.
+- Completing tasks or planning can move Mate upward briefly.
+- Mate should never permanently cover primary navigation, back buttons, or full-width action buttons.
+
+## Motion
+
+Use short, purposeful SwiftUI springs.
+
+- Button press: response around 0.18.
+- Calendar date selection: response around 0.22-0.28.
+- Header collapse/expand: response around 0.30.
+- Mind-map selection and focus: response around 0.34-0.42.
+- Toast transition: response around 0.25.
+- Mate snap: response 0.42, damping 0.72.
+
+Avoid abrupt sheet swaps for inline learning flows. The courseware preview, mind-map expansion, and knowledge detail should preserve spatial continuity.
+
+## Accessibility And Responsiveness
+
+- Keep tap targets at 44 pt or larger unless the visual affordance has a larger invisible touch frame.
+- Use native SwiftUI controls for tabs, navigation, menus, segmented pickers, sheets, QuickLook, and file import.
+- Respect light, dark, and follow-system appearance from `AppearanceMode`.
+- Respect reduced motion for Mate and large animated transitions.
+- Use SF Pro/system fonts and avoid viewport-scaled text.
+- Long labels in chips/buttons should use one line with `minimumScaleFactor`; explanatory Chinese text should wrap.
+- Do not rely on color alone for critical state: include text, icon, progress, or toast.
+
+## Implementation Map
+
+- Theme tokens, card styles, page background: `app1/PathMateTheme.swift`
+- Shared components: `app1/PathMateComponents.swift`
+- Main tabs, onboarding, schedule, academics, settings, course detail, materials, timetable, sheets: `app1/PathMateScreens.swift`
+- Dynamic mind map screen and backend loading: `app1/AlgorithmMindMapScreen.swift`
+- Mind-map canvas rendering and node states: `app1/MindMapCanvasView.swift`
+- Knowledge detail and practice overlay: `app1/KnowledgeDetailPanel.swift`
+- Mate overlay, character, menu, metrics, assets, events: `app1/Features/Mate`
+- Course and task models: `app1/PathMateModels.swift`
+- Learning material import/download/session errors: `app1/ZJUTimetableImportService.swift`
+
+## Safety And Data Rules
+
+- API keys must never be bundled into the iOS app.
+- School login/session behavior should stay in service boundaries and expose session-expired messages.
+- Courseware sync, download, preview, and backend mind-map generation must show loading and error states.
+- Different courses must not share generated courseware context accidentally.
+- Generated mind-map nodes should retain course/source context when available.
+- Sample/mock data is acceptable for prototype fallback only; do not label it as real backend output.
 
 ## Anti-Patterns
 
-- Do not return to separate Today and Week Plan tabs.
-- Do not make Agent a chat-only surface.
-- Do not let theme choice affect only one page.
-- Do not hide conflict reasoning.
-- Do not put credentials or API keys in the iOS app bundle; real school login, AI calls, and downloads must go through safe backend/session boundaries.
+- Do not restore warm beige/cream pages as the dominant app background.
+- Do not add oversized landing-page heroes inside the app.
+- Do not make every section a decorative card; use spacing and hairlines first.
+- Do not nest premium cards.
+- Do not add a bottom `图谱` tab unless the route is redesigned.
+- Do not open courseware as a detached preview when the user is inside the course aid page.
+- Do not hide backend failures behind mock mind maps.
+- Do not duplicate Mate overlays across navigation pushes.
+- Do not use coral/orange as the primary action color.
+- Do not replace system controls with custom controls unless the current code has a clear reason.
+- Do not place local credentials, cookies, tokens, or API keys in frontend code.
+

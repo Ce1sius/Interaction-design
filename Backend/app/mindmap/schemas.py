@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from pydantic import BaseModel, Field, validator
+from pydantic import BaseModel, Field, field_validator
 
 
 class MindMapSourceReference(BaseModel):
@@ -23,7 +23,8 @@ class MindMapNode(BaseModel):
     evidenceLevel: str
     sourceRefs: list[MindMapSourceReference] = Field(default_factory=list)
 
-    @validator("type")
+    @field_validator("type")
+    @classmethod
     def validate_type(cls, value: str) -> str:
         allowed = {
             "course",
@@ -42,7 +43,8 @@ class MindMapNode(BaseModel):
             raise ValueError("unsupported node type")
         return value
 
-    @validator("evidenceLevel")
+    @field_validator("evidenceLevel")
+    @classmethod
     def validate_evidence_level(cls, value: str) -> str:
         if value not in {"strong", "partial", "insufficient"}:
             raise ValueError("unsupported evidence level")

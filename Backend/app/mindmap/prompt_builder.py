@@ -63,7 +63,7 @@ class PromptBuilder:
     ) -> list[dict[str, str]]:
         payload = {
             "task": "generateTopLevelMindMap",
-            "course": course.dict(),
+            "course": course.model_dump(),
             "requirements": [
                 "必须生成课程根节点、一级知识模块，以及每个一级知识模块下的二级子节点。",
                 "一级知识模块生成 4 到 6 个；每个一级知识模块生成 2 个二级子节点，材料不足时最多生成 1 个。",
@@ -94,8 +94,8 @@ class PromptBuilder:
     ) -> list[dict[str, str]]:
         payload = {
             "task": "expandMindMapNode",
-            "course": course.dict(),
-            "parentNode": parent_node.dict(by_alias=True),
+            "course": course.model_dump(),
+            "parentNode": parent_node.model_dump(by_alias=True),
             "requestedDepth": requested_depth,
             "requirements": [
                 "只生成 parentNode 的直接子节点，nodes 中不要重复 parentNode。",

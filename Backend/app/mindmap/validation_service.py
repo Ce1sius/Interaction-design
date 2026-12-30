@@ -25,7 +25,7 @@ class MindMapValidationService:
         max_nodes: int = 80,
     ) -> ValidationResult:
         try:
-            response = MindMapResponse.parse_obj(payload)
+            response = MindMapResponse.model_validate(payload)
         except ValidationError as exc:
             return ValidationResult(valid=False, errors=[str(exc)])
         errors = self._common_errors(course_id, response, documents, max_nodes=max_nodes)
@@ -51,7 +51,7 @@ class MindMapValidationService:
         max_nodes: int = 24,
     ) -> ValidationResult:
         try:
-            response = MindMapResponse.parse_obj(payload)
+            response = MindMapResponse.model_validate(payload)
         except ValidationError as exc:
             return ValidationResult(valid=False, errors=[str(exc)])
         errors = self._common_errors(

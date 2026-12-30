@@ -3,4 +3,9 @@ Backend/data/*.db
 Backend/data/*.db-*
 Backend/.pytest_cache/
 Backend/**/__pycache__/
+__pycache__/
+.pytest_cache/
 *.pyc
+xcuserdata/
+*.xcuserstate
+.DS_Store

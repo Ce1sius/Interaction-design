@@ -30,11 +30,6 @@ struct MateFloatingView: View {
             }
         }
         .frame(width: touchFrameSize, height: touchFrameSize)
-        .contentShape(Rectangle())
-        .gesture(dragGesture)
-        .onTapGesture {
-            viewModel.toggleMenu()
-        }
         .accessibilityElement(children: .contain)
         .accessibilityLabel("Mate 智能学习伙伴")
         .accessibilityValue(accessibilityValue)
@@ -50,6 +45,11 @@ struct MateFloatingView: View {
         .offset(y: idleYOffset + reactionYOffset)
         .rotationEffect(.degrees(rotationDegrees))
         .shadow(color: .black.opacity(viewModel.isDragging ? 0.22 : 0.1), radius: viewModel.isDragging ? 18 : 10, x: 0, y: viewModel.isDragging ? 10 : 5)
+        .contentShape(Circle())
+        .gesture(dragGesture)
+        .onTapGesture {
+            viewModel.toggleMenu()
+        }
         .animation(reduceMotion ? .easeOut(duration: 0.16) : .spring(response: 0.28, dampingFraction: 0.7), value: viewModel.displayState)
         .animation(reduceMotion ? .easeOut(duration: 0.16) : .easeInOut(duration: 0.65), value: viewModel.activeIdleMotion)
         .animation(reduceMotion ? .easeOut(duration: 0.16) : .spring(response: 0.32, dampingFraction: 0.62), value: viewModel.isDragging)
@@ -57,9 +57,16 @@ struct MateFloatingView: View {
 
     private var thinkingDots: some View {
         ZStack {
+            Capsule()
+                .fill(.ultraThinMaterial)
+                .frame(width: 64, height: 28)
+                .overlay {
+                    Capsule().stroke(PMColor.hairline, lineWidth: 1)
+                }
+                .offset(y: -62)
             ForEach(0..<3, id: \.self) { index in
                 Circle()
-                    .fill(Color(hex: "#2488ff").opacity(0.6))
+                    .fill(PMColor.primary.opacity(0.72))
                     .frame(width: 8, height: 8)
                     .offset(x: CGFloat(index - 1) * 16, y: -62)
                     .scaleEffect(reduceMotion ? 1 : 0.85)
@@ -89,7 +96,10 @@ struct MateFloatingView: View {
         if viewModel.displayState == .minimized {
             return max(viewModel.metrics.minimizedTouchFrameSize, viewModel.metrics.minimizedSize + 8)
         }
-        return max(170, viewModel.metrics.expandedSize + viewModel.metrics.menuRadius)
+        if viewModel.isMenuExpanded {
+            return (viewModel.metrics.menuRadius + viewModel.metrics.menuButtonSize / 2) * 2
+        }
+        return max(viewModel.characterSize, viewModel.metrics.expandedSize)
     }
 
     private var scale: CGFloat {

@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from pydantic import BaseModel, Field, validator
+from pydantic import BaseModel, Field, field_validator
 
 
 class CourseCreate(BaseModel):
@@ -11,7 +11,8 @@ class CourseCreate(BaseModel):
     allowedDomains: list[str] = Field(default_factory=list)
     accessType: str = "publicWeb"
 
-    @validator("id")
+    @field_validator("id")
+    @classmethod
     def validate_id(cls, value: str) -> str:
         cleaned = value.strip()
         allowed = set("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-_")
@@ -19,12 +20,14 @@ class CourseCreate(BaseModel):
             raise ValueError("course id may only contain letters, numbers, '-' and '_'")
         return cleaned
 
-    @validator("sourcePages", "allowedDomains")
+    @field_validator("sourcePages", "allowedDomains")
+    @classmethod
     def validate_non_empty_items(cls, value: list[str]) -> list[str]:
         cleaned = [item.strip() for item in value if item and item.strip()]
         return cleaned
 
-    @validator("accessType")
+    @field_validator("accessType")
+    @classmethod
     def validate_access_type(cls, value: str) -> str:
         if value not in {"publicWeb", "officialAPI", "authenticated"}:
             raise ValueError("unsupported accessType")
@@ -85,7 +88,8 @@ class AuthSession(BaseModel):
     cookieHeader: str | None = None
     headers: dict[str, str] = Field(default_factory=dict)
 
-    @validator("headers")
+    @field_validator("headers")
+    @classmethod
     def validate_headers(cls, value: dict[str, str]) -> dict[str, str]:
         blocked = {"host", "content-length", "connection"}
         cleaned: dict[str, str] = {}
@@ -102,7 +106,8 @@ class SyncMaterialsRequest(BaseModel):
     auth: AuthSession | None = None
     useBrowserFallback: bool = True
 
-    @validator("adapter")
+    @field_validator("adapter")
+    @classmethod
     def validate_adapter(cls, value: str) -> str:
         if value not in {"auto", "staticHtml", "browser", "zjuLearning"}:
             raise ValueError("unsupported sync adapter")

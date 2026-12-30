@@ -11,7 +11,7 @@ FastAPI MVP for dynamic course-material mind maps.
 - Optional OCR fallback for scanned PDFs.
 - Domain allow-list and SSRF checks for source pages, redirects, and PDF downloads.
 - Temporary server-side PDF fetch, SHA-256 versioning, text extraction with `pypdf`, and SQLite chunk indexing.
-- vLLM/OpenAI-compatible JSON generation using `prompt.md` as the system prompt.
+- vLLM/OpenAI-compatible JSON generation using `Backend/prompts/mindmap_system.txt` as the system prompt.
 - Mind map validation, repair-once flow, cache reuse, and per-node expansion locks.
 
 ## Setup
@@ -25,7 +25,7 @@ Copy-Item .env.example .env
 Edit `Backend/.env`:
 
 ```text
-VLLM_BASE_URL=http://221.12.22.187:30964/v1
+VLLM_BASE_URL=http://127.0.0.1:8001/v1
 VLLM_API_KEY=<your key>
 VLLM_MODEL=
 BACKEND_DB_PATH=Backend/data/pathmate.db
