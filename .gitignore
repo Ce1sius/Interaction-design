@@ -9,3 +9,5 @@ __pycache__/
 xcuserdata/
 *.xcuserstate
 .DS_Store
+.agents/
+.codex/
